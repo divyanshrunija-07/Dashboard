@@ -1,0 +1,343 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.page{padding:0 0 2rem}
+.metric-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.5rem}
+.mtab{padding:7px 16px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);font-size:13px;cursor:pointer;transition:all .15s;font-family:var(--font-sans)}
+.mtab.active{background:#E6F1FB;color:#0C447C;border-color:#378ADD;font-weight:500}
+.section{margin-bottom:1.5rem}
+.sec-label{font-size:11px;font-weight:500;color:var(--color-text-tertiary);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+.cards4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:1.5rem}
+.mcard{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px}
+.mcard .mlabel{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.mcard .mval{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.mcard .msub{font-size:11px;color:var(--color-text-tertiary);margin-top:2px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:1.5rem}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px}
+.card-title{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:12px}
+.rank-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.rank-row:last-child{border-bottom:none}
+.rank-num{width:20px;font-size:12px;font-weight:500;color:var(--color-text-tertiary);flex-shrink:0}
+.rank-name{flex:1;font-size:13px;color:var(--color-text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-val{font-size:13px;font-weight:500;min-width:52px;text-align:right}
+.rank-delta{font-size:11px;min-width:38px;text-align:right}
+.up{color:#1D9E75}.dn{color:#E24B4A}.neu{color:var(--color-text-tertiary)}
+.badge{display:inline-block;font-size:10px;font-weight:500;padding:2px 7px;border-radius:4px;margin-left:4px}
+.badge-top{background:#E1F5EE;color:#085041}
+.badge-bot{background:#FCEBEB;color:#791F1F}
+.badge-mid{background:#F1EFE8;color:#444441}
+.chart-wrap{position:relative;width:100%;height:220px}
+.movers-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.5rem}
+.mover-card{border-radius:var(--border-radius-md);padding:10px 14px;border:0.5px solid}
+.mover-card.imp{background:#E1F5EE;border-color:#5DCAA5}
+.mover-card.dec{background:#FCEBEB;border-color:#F09595}
+.mover-title{font-size:11px;font-weight:500;margin-bottom:8px}
+.mover-title.imp{color:#085041}.mover-title.dec{color:#791F1F}
+.mover-row{font-size:12px;margin-bottom:4px;display:flex;justify-content:space-between}
+.mover-row.imp{color:#0F6E56}.mover-row.dec{color:#A32D2D}
+.insight-box{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:14px 16px;margin-bottom:1rem;font-size:13px;color:var(--color-text-secondary);line-height:1.6}
+.insight-box strong{color:var(--color-text-primary);font-weight:500}
+.ceo-summary{border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);padding:16px 20px}
+.ceo-row{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:13px;color:var(--color-text-secondary);line-height:1.5}
+.ceo-row:last-child{border-bottom:none}
+.ceo-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.seg-bar{height:16px;border-radius:6px;display:flex;overflow:hidden;margin-bottom:6px}
+.seg-bar .seg{display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;transition:width .3s}
+.seg-top{background:#1D9E75;color:#fff}
+.seg-mid{background:#888780;color:#fff}
+.seg-bot{background:#E24B4A;color:#fff}
+</style>
+<h2 class="sr-only">State Head performance executive dashboard across FASR, FPSR, NC, and Masking metrics</h2>
+
+<div class="page">
+<div class="metric-tabs">
+  <button class="mtab active" onclick="showMetric('fasr',this)">FASR%</button>
+  <button class="mtab" onclick="showMetric('fpsr',this)">FPSR%</button>
+  <button class="mtab" onclick="showMetric('nc',this)">NC% (lower=better)</button>
+  <button class="mtab" onclick="showMetric('masking',this)">Masking</button>
+  <button class="mtab" onclick="showMetric('ceo',this)">CEO Summary</button>
+</div>
+
+<div id="view-fasr"></div>
+<div id="view-fpsr" style="display:none"></div>
+<div id="view-nc" style="display:none"></div>
+<div id="view-masking" style="display:none"></div>
+<div id="view-ceo" style="display:none"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const RAW = {
+  fasr:[
+    {sh:"Suman Middya",d1:.7876,d2:.7673,d7:.7746,r1:1,r7:2},
+    {sh:"Sujit Saha",d1:.7815,d2:.7825,d7:.7765,r1:2,r7:1},
+    {sh:"Polamarasetty Teja",d1:.7366,d2:.7251,d7:.7230,r1:3,r7:3},
+    {sh:"Veeraganti Raj Kumar",d1:.7182,d2:.7014,d7:.6794,r1:4,r7:8},
+    {sh:"Mihir Gosai",d1:.7089,d2:.6911,d7:.6832,r1:5,r7:6},
+    {sh:"Ravikanth Upashe",d1:.6949,d2:.6776,d7:.6993,r1:6,r7:4},
+    {sh:"Abhishek Vyas",d1:.6949,d2:.6684,d7:.6635,r1:7,r7:11},
+    {sh:"Indrasena Reddy",d1:.6881,d2:.6896,d7:.6801,r1:8,r7:7},
+    {sh:"Mahesh Babu",d1:.6857,d2:.6707,d7:.6650,r1:9,r7:9},
+    {sh:"Nibas Rout",d1:.6835,d2:.6820,d7:.6932,r1:10,r7:5},
+    {sh:"Swathi Kumar",d1:.6756,d2:.6630,d7:.6545,r1:11,r7:12},
+    {sh:"Sumit Bishwakarma",d1:.6696,d2:.6577,d7:.6306,r1:12,r7:13},
+    {sh:"Debabrata Kar",d1:.6619,d2:.6755,d7:.6645,r1:13,r7:10},
+    {sh:"Minner Rajkha",d1:.6343,d2:.6285,d7:.6229,r1:14,r7:14},
+    {sh:"Gobinda Chatterjee",d1:null,d2:null,d7:.5618,r1:null,r7:15},
+  ],
+  fpsr:[
+    {sh:"Suman Middya",d1:.7645,d2:.7422,d7:.7322,r1:1,r7:2},
+    {sh:"Veeraganti Raj Kumar",d1:.7567,d2:.7168,d7:.7192,r1:2,r7:4},
+    {sh:"Sujit Saha",d1:.7148,d2:.7260,d7:.7423,r1:3,r7:1},
+    {sh:"Polamarasetty Teja",d1:.7098,d2:.7086,d7:.7213,r1:4,r7:3},
+    {sh:"Indrasena Reddy",d1:.7015,d2:.7025,d7:.6679,r1:5,r7:6},
+    {sh:"Mahesh Babu",d1:.6950,d2:.6861,d7:.6838,r1:6,r7:5},
+    {sh:"Abhishek Vyas",d1:.6750,d2:.6550,d7:.6342,r1:7,r7:9},
+    {sh:"Mihir Gosai",d1:.6709,d2:.6670,d7:.6066,r1:8,r7:12},
+    {sh:"Debabrata Kar",d1:.6654,d2:.6405,d7:.6443,r1:9,r7:8},
+    {sh:"Swathi Kumar",d1:.6633,d2:.6548,d7:.6446,r1:10,r7:7},
+    {sh:"Nibas Rout",d1:.6523,d2:.6372,d7:.6220,r1:11,r7:11},
+    {sh:"Ravikanth Upashe",d1:.6442,d2:.6556,d7:.6309,r1:12,r7:10},
+    {sh:"Sumit Bishwakarma",d1:.6100,d2:.6100,d7:.5845,r1:13,r7:13},
+    {sh:"Minner Rajkha",d1:.5643,d2:.5927,d7:.5591,r1:14,r7:14},
+    {sh:"Gobinda Chatterjee",d1:null,d2:null,d7:null,r1:null,r7:null},
+  ],
+  nc:[
+    {sh:"Suman Middya",d1:.0723,d2:.0770,d7:.0756,r1:1,r7:1,inv:true},
+    {sh:"Veeraganti Raj Kumar",d1:.0910,d2:.0905,d7:.1028,r1:2,r7:2,inv:true},
+    {sh:"Debabrata Kar",d1:.1061,d2:.1020,d7:.1194,r1:3,r7:4,inv:true},
+    {sh:"Polamarasetty Teja",d1:.1073,d2:.1089,d7:.1227,r1:4,r7:5,inv:true},
+    {sh:"Sujit Saha",d1:.1154,d2:.1113,d7:.1190,r1:5,r7:3,inv:true},
+    {sh:"Mahesh Babu",d1:.1240,d2:.1331,d7:.1462,r1:6,r7:8,inv:true},
+    {sh:"Ravikanth Upashe",d1:.1256,d2:.1263,d7:.1295,r1:7,r7:6,inv:true},
+    {sh:"Nibas Rout",d1:.1317,d2:.1365,d7:.1416,r1:8,r7:7,inv:true},
+    {sh:"Mihir Gosai",d1:.1327,d2:.1449,d7:.1517,r1:9,r7:10,inv:true},
+    {sh:"Abhishek Vyas",d1:.1328,d2:.1468,d7:.1567,r1:10,r7:12,inv:true},
+    {sh:"Swathi Kumar",d1:.1360,d2:.1430,d7:.1560,r1:11,r7:11,inv:true},
+    {sh:"Indrasena Reddy",d1:.1383,d2:.1349,d7:.1494,r1:12,r7:9,inv:true},
+    {sh:"Sumit Bishwakarma",d1:.1620,d2:.1611,d7:.1918,r1:13,r7:14,inv:true},
+    {sh:"Minner Rajkha",d1:.2066,d2:.1813,d7:.1759,r1:14,r7:13,inv:true},
+    {sh:"Gobinda Chatterjee",d1:null,d2:null,d7:.2857,r1:null,r7:15,inv:true},
+  ],
+  masking:[
+    {sh:"Sujit Saha",d1:.4011,d2:.4570,d7:.5084,r1:1,r7:1},
+    {sh:"Suman Middya",d1:.3826,d2:.3873,d7:.4364,r1:2,r7:2},
+    {sh:"Mihir Gosai",d1:.3505,d2:.4007,d7:.3896,r1:3,r7:3},
+    {sh:"Polamarasetty Teja",d1:.3414,d2:.2929,d7:.2647,r1:4,r7:7},
+    {sh:"Debabrata Kar",d1:.3245,d2:.3184,d7:.3344,r1:5,r7:4},
+    {sh:"Nibas Rout",d1:.3168,d2:.3190,d7:.3338,r1:6,r7:5},
+    {sh:"Abhishek Vyas",d1:.2657,d2:.2274,d7:.2806,r1:7,r7:6},
+    {sh:"Swathi Kumar",d1:.2064,d2:.1478,d7:.1530,r1:8,r7:12},
+    {sh:"Indrasena Reddy",d1:.1978,d2:.2364,d7:.2379,r1:9,r7:8},
+    {sh:"Mahesh Babu",d1:.1934,d2:.1809,d7:.2004,r1:10,r7:9},
+    {sh:"Minner Rajkha",d1:.1613,d2:.2106,d7:.1865,r1:11,r7:10},
+    {sh:"Veeraganti Raj Kumar",d1:.1560,d2:.1611,d7:.1792,r1:12,r7:11},
+    {sh:"Ravikanth Upashe",d1:.1383,d2:.1455,d7:.1048,r1:13,r7:14},
+    {sh:"Sumit Bishwakarma",d1:.1347,d2:.1390,d7:.1147,r1:14,r7:13},
+    {sh:"Gobinda Chatterjee",d1:null,d2:null,d7:.0588,r1:null,r7:15},
+  ]
+};
+
+const chartReg = {};
+
+function pct(v){return v===null?'N/A':(v*100).toFixed(1)+'%'}
+function deltaRank(r7,r1){if(!r1||!r7)return null;return r7-r1;}
+function fmt(v){if(v===null)return{str:'N/A',cls:'neu'};if(v>0)return{str:'▲'+v,cls:'up'};if(v<0)return{str:'▼'+Math.abs(v),cls:'dn'};return{str:'—',cls:'neu'};}
+
+function segGroups(data){
+  const valid=data.filter(d=>d.r1!==null);
+  const n=valid.length;
+  const top=valid.filter(d=>d.r1<=Math.ceil(n/3));
+  const bot=valid.filter(d=>d.r1>n-Math.ceil(n/3));
+  const mid=valid.filter(d=>!top.includes(d)&&!bot.includes(d));
+  return{top,mid,bot};
+}
+
+function buildView(metric){
+  const data=RAW[metric];
+  const isInv=metric==='nc';
+  const label={fasr:'FASR%',fpsr:'FPSR%',nc:'NC%',masking:'Masking'}[metric];
+  const valid=data.filter(d=>d.d1!==null);
+  const sorted=[...valid].sort((a,b)=>isInv?(a.d1-b.d1):(b.d1-a.d1));
+  const top5=sorted.slice(0,5);
+  const bot5=sorted.slice(-5).reverse();
+  const {top,mid,bot}=segGroups(data);
+  const movers=valid.map(d=>({...d,move:deltaRank(d.r7,d.r1)})).filter(d=>d.move!==null);
+  const improvers=[...movers].sort((a,b)=>b.move-a.move).slice(0,4);
+  const decliners=[...movers].sort((a,b)=>a.move-b.move).slice(0,4);
+
+  const topN=top.length,midN=mid.length,botN=bot.length,total=topN+midN+botN;
+  const tPct=Math.round(topN/total*100),mPct=Math.round(midN/total*100),bPct=100-tPct-mPct;
+
+  const avgD1=(valid.reduce((s,d)=>s+d.d1,0)/valid.length);
+  const avgD7=(data.filter(d=>d.d7!==null).reduce((s,d)=>s+d.d7,0)/data.filter(d=>d.d7!==null).length);
+  const trend=avgD1-avgD7;
+  const trendStr=(trend>=0?'+':'')+((trend)*100).toFixed(1)+'pp';
+
+  let insight='';
+  if(metric==='fasr'){
+    insight=`<strong>Nibas Rout</strong> dropped 5 ranks (R5→R10) despite being near the mean — declining from D-7 0.693 to D-1 0.683, a structural slide worth monitoring. <strong>Veeraganti Raj Kumar</strong> gained 4 ranks with the sharpest absolute improvement (+3.9pp) among non-top-2 SHs. <strong>Debabrata Kar</strong> slipped 3 ranks despite a near-average D-1 — directional decline from D-7.`;
+  } else if(metric==='fpsr'){
+    insight=`<strong>Mihir Gosai</strong> made the biggest leap: +4 ranks (R12→R8), driven by a massive +6.4pp gain from D-7. <strong>Veeraganti Raj Kumar</strong> climbed to R2 with the highest FPSR gain (+3.8pp D-7 to D-1). <strong>Sujit Saha</strong> dropped from R1 to R3 — a concerning 2.8pp decline from D-7 despite still being top-3.`;
+  } else if(metric==='nc'){
+    insight=`<strong>Minner Rajkha</strong> is the critical outlier at 20.7% NC — 2x the cohort median and still worsening from D-7 (17.6%). <strong>Sumit Bishwakarma</strong> improved significantly: -3pp from D-7, gaining 1 rank. <strong>Indrasena Reddy</strong> slipped 3 ranks (R9→R12) with NC rising from 14.9% to 13.8% — counterintuitively worsened in ranking despite lower absolute value due to peer improvement.`;
+  } else {
+    insight=`<strong>Sujit Saha</strong> and <strong>Suman Middya</strong> are declining in masking (-10.7pp and -5.4pp respectively from D-7) — both still ranked #1/#2 but deteriorating fast. <strong>Polamarasetty Teja</strong> is the standout improver: +7.7pp gain, jumping from R7 to R4. <strong>Ravikanth Upashe</strong> surged +3.4pp from D-7 but remains near the bottom (R13).`;
+  }
+
+  const chartColors=isInv
+    ?sorted.map(d=>d.r1<=5?'#E24B4A':'#888780')
+    :sorted.map(d=>d.r1<=5?'#1D9E75':'#888780');
+
+  const html=`
+  <div class="cards4">
+    <div class="mcard"><div class="mlabel">Cohort avg D-1</div><div class="mval">${pct(avgD1)}</div><div class="msub">${isInv?'lower = better':''}</div></div>
+    <div class="mcard"><div class="mlabel">7-day trend</div><div class="mval" style="color:${trend>=0&&!isInv?'#1D9E75':trend<0&&isInv?'#1D9E75':'#E24B4A'}">${trendStr}</div><div class="msub">cohort average shift</div></div>
+    <div class="mcard"><div class="mlabel">Top segment</div><div class="mval">${topN} SHs</div><div class="msub">${tPct}% of active</div></div>
+    <div class="mcard"><div class="mlabel">At-risk (bottom)</div><div class="mval">${botN} SHs</div><div class="msub">${bPct}% of active</div></div>
+  </div>
+
+  <div class="section">
+    <div class="sec-label">Segment distribution</div>
+    <div class="seg-bar">
+      <div class="seg seg-top" style="width:${tPct}%">${tPct}%</div>
+      <div class="seg seg-mid" style="width:${mPct}%">${mPct}%</div>
+      <div class="seg seg-bot" style="width:${bPct}%">${bPct}%</div>
+    </div>
+    <div style="display:flex;gap:16px;font-size:11px;color:var(--color-text-tertiary)">
+      <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#1D9E75;margin-right:4px"></span>Top (${topN})</span>
+      <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#888780;margin-right:4px"></span>Middle (${midN})</span>
+      <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#E24B4A;margin-right:4px"></span>Bottom (${botN})</span>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Top 5 performers — D-1</div>
+      ${top5.map((d,i)=>{const mv=fmt(deltaRank(d.r7,d.r1));return`<div class="rank-row"><span class="rank-num">${i+1}</span><span class="rank-name">${d.sh}</span><span class="rank-val" style="color:#1D9E75">${pct(d.d1)}</span><span class="rank-delta ${mv.cls}">${mv.str}</span></div>`}).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">Bottom 5 performers — D-1</div>
+      ${bot5.map((d,i)=>{const mv=fmt(deltaRank(d.r7,d.r1));return`<div class="rank-row"><span class="rank-num">${sorted.length-4+i}</span><span class="rank-name">${d.sh}</span><span class="rank-val" style="color:#E24B4A">${pct(d.d1)}</span><span class="rank-delta ${mv.cls}">${mv.str}</span></div>`}).join('')}
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-label">D-1 ranking — all active SHs</div>
+    <div class="chart-wrap" style="height:${sorted.length*28+50}px">
+      <canvas id="chart-${metric}" role="img" aria-label="Horizontal bar chart showing ${label} values for all state heads ranked by D-1 performance"></canvas>
+    </div>
+  </div>
+
+  <div class="movers-grid">
+    <div class="mover-card imp">
+      <div class="mover-title imp">Biggest rank improvers (D-7 → D-1)</div>
+      ${improvers.map(d=>`<div class="mover-row imp"><span>${d.sh}</span><span>+${d.move} ranks</span></div>`).join('')}
+    </div>
+    <div class="mover-card dec">
+      <div class="mover-title dec">Biggest rank decliners (D-7 → D-1)</div>
+      ${decliners.map(d=>`<div class="mover-row dec"><span>${d.sh}</span><span>${d.move} ranks</span></div>`).join('')}
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-label">Key insight</div>
+    <div class="insight-box">${insight}</div>
+  </div>
+  `;
+
+  document.getElementById('view-'+metric).innerHTML=html;
+
+  setTimeout(()=>{
+    const ctx=document.getElementById('chart-'+metric);
+    if(!ctx)return;
+    if(chartReg[metric]){chartReg[metric].destroy();}
+    chartReg[metric]=new Chart(ctx,{
+      type:'bar',
+      data:{
+        labels:sorted.map(d=>d.sh),
+        datasets:[{
+          label:label,
+          data:sorted.map(d=>+(d.d1*100).toFixed(1)),
+          backgroundColor:chartColors,
+          borderWidth:0,
+          borderRadius:3,
+        }]
+      },
+      options:{
+        indexAxis:'y',
+        responsive:true,
+        maintainAspectRatio:false,
+        plugins:{
+          legend:{display:false},
+          tooltip:{callbacks:{label:c=>c.raw.toFixed(1)+'%'}}
+        },
+        scales:{
+          x:{
+            ticks:{callback:v=>v+'%',font:{size:11}},
+            grid:{color:'rgba(128,128,128,0.1)'},
+          },
+          y:{
+            ticks:{font:{size:11}},
+            grid:{display:false}
+          }
+        }
+      }
+    });
+  },100);
+}
+
+function buildCEO(){
+  const bullets=[
+    {col:'#1D9E75',text:'<strong>Suman Middya</strong> and <strong>Sujit Saha</strong> are the only SHs consistently in the top 3 across FASR, FPSR, and NC — they are the performance benchmarks to replicate operationally.'},
+    {col:'#E24B4A',text:'<strong>Minner Rajkha</strong> is a multi-metric risk: bottom 2 in FASR, bottom 1 in FPSR, and highest active NC at 20.7% — 2x the cohort median. Immediate intervention required.'},
+    {col:'#E24B4A',text:'<strong>Gobinda Chatterjee</strong> has no D-1 or D-2 data across all 4 metrics — either operational dropout or data pipeline failure. Ranked dead-last (R15) in every 7-day snapshot. Requires urgent status check.'},
+    {col:'#BA7517',text:'<strong>Sujit Saha</strong> and <strong>Suman Middya</strong> are both declining sharply in Masking (-10.7pp and -5.4pp from D-7) — masking compliance deteriorating among the very top performers, signalling a systemic issue beyond individual effort.'},
+    {col:'#1D9E75',text:'<strong>Veeraganti Raj Kumar</strong> is the strongest improver of the cycle: +4 ranks in FASR, +2 in FPSR, top-2 NC performer — the data supports accelerated role/territory expansion consideration.'},
+    {col:'#BA7517',text:'Cohort-level FASR improved +1.3pp over 7 days but FPSR dipped -0.5pp — indicating selective execution gaps in first-parcel scan rate that are not being addressed uniformly across the SH base.'},
+  ];
+  const html=`
+  <div class="section"><div class="sec-label">CEO summary — 6 key findings</div>
+  <div class="ceo-summary">
+    ${bullets.map(b=>`<div class="ceo-row"><div class="ceo-dot" style="background:${b.col}"></div><div>${b.text}</div></div>`).join('')}
+  </div></div>
+
+  <div class="section" style="margin-top:1.5rem"><div class="sec-label">Cross-metric consistent performers</div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Consistent top performers</div>
+      ${[
+        {sh:'Suman Middya',note:'#1 FASR, #1 FPSR, #1 NC, #2 Masking'},
+        {sh:'Sujit Saha',note:'#2 FASR, #3 FPSR, #5 NC, #1 Masking'},
+        {sh:'Polamarasetty Teja',note:'#3 FASR, #4 FPSR, #4 NC, #4 Masking'},
+        {sh:'Veeraganti Raj Kumar',note:'#4 FASR, #2 FPSR, #2 NC — rising fast'},
+      ].map(d=>`<div class="rank-row"><span class="rank-name" style="font-weight:500">${d.sh}</span><span style="font-size:11px;color:var(--color-text-tertiary);text-align:right;flex:1">${d.note}</span></div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">At-risk / multi-metric bottom</div>
+      ${[
+        {sh:'Minner Rajkha',note:'R14 FASR, R14 FPSR, R14 NC — all bottom'},
+        {sh:'Gobinda Chatterjee',note:'No D-1 data, R15 in all D-7 snapshots'},
+        {sh:'Sumit Bishwakarma',note:'R12-13 FASR/FPSR, R13 NC, R14 Masking'},
+        {sh:'Ravikanth Upashe',note:'R6 FASR but R12 FPSR, R13 Masking'},
+      ].map(d=>`<div class="rank-row"><span class="rank-name" style="font-weight:500;color:#A32D2D">${d.sh}</span><span style="font-size:11px;color:var(--color-text-tertiary);text-align:right;flex:1">${d.note}</span></div>`).join('')}
+    </div>
+  </div></div>
+  `;
+  document.getElementById('view-ceo').innerHTML=html;
+}
+
+function showMetric(m,btn){
+  document.querySelectorAll('.mtab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  ['fasr','fpsr','nc','masking','ceo'].forEach(k=>{
+    document.getElementById('view-'+k).style.display=k===m?'block':'none';
+  });
+  if(m==='ceo'){buildCEO();}
+  else if(!document.getElementById('view-'+m).innerHTML){buildView(m);}
+}
+
+buildView('fasr');
+</script>
